@@ -3,7 +3,7 @@
 **Alumno:** Jeff Amaro  
 **Repositorio:** https://github.com/Jeff-amaro/Sem14-D.A.E.git  
 **Rama:** `main`  
-**Commits finales:** `b753e48` (estado original de la IA), `1e1c420` (corrección de los seis fallos), `34166f5` (este entregable)  
+**Commits finales:** `b753e48` (estado original de la IA), `1e1c420` (corrección de los seis fallos), `34166f5` y `3a0b1eb` (este entregable)  
 **Fecha:** 4 de diciembre de 2026
 
 ---
@@ -450,4 +450,4 @@ npm run build
 
 ### Subida al campus
 
-El proyecto ya está en GitHub: `https://github.com/Jeff-amaro/Sem14-D.A.E.git` (rama `main`, último commit `34166f5`). La subida al campus **“Lab #14 extra”** debe hacerla el estudiante con sus credenciales; en este entorno no hay acceso al campus. Adjuntar este `ENTREGABLE.md` y el ZIP del proyecto.
+El proyecto ya está en GitHub: `https://github.com/Jeff-amaro/Sem14-D.A.E.git` (rama `main`; último commit de código `1e1c420`, entregable en `34166f5` y `3a0b1eb`). La subida al campus **“Lab #14 extra”** debe hacerla el estudiante con sus credenciales; en este entorno no hay acceso al campus. Adjuntar este `ENTREGABLE.md` y el ZIP del proyecto.
