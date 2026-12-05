@@ -3,7 +3,7 @@
 **Alumno:** Jeff Amaro  
 **Repositorio:** https://github.com/Jeff-amaro/Sem14-D.A.E.git  
 **Rama:** `main`  
-**Commits finales:** `b753e48` (estado original de la IA), `1e1c420` (corrección de los seis fallos)  
+**Commits finales:** `b753e48` (estado original de la IA), `1e1c420` (corrección de los seis fallos), `34166f5` (este entregable)  
 **Fecha:** 4 de diciembre de 2026
 
 ---
@@ -407,7 +407,7 @@ En este laboratorio no hay pasarela ni base de datos: el “servidor” es `src/
 | opencode (agente) | Implementar los cinco módulos de `src/shop` contra las pruebas | `src/shop/filterProducts.js`, `validateOrder.js`, `orderTotal.js`, `createOrder.js`, `useCheckout.js` | `npm test` 98/98; `npm run compuerta` ACEPTAR (0) |
 | opencode (agente) | Diagnosticar y corregir los seis fallos de `src/ai` | `src/ai/*.js`; commits `b753e48` y `1e1c420` | `npm run test:ai` 98/98; `npm run compuerta -- --origen ai` ACEPTAR (0) |
 | Chrome + CDP | Compra completa y capturas de evidencia | `evidencias/paso9-01-carrito.png` … `paso9-07-error-stock.png` | Capturas revisadas; consola sin errores |
-| Git / GitHub | Versionar y subir el proyecto | commits `8d31d48`, `a82fa8e`, `353d30d`, `64efec0`, `7ed34e4`, `ef007ca`, `b753e48`, `1e1c420` | `git push origin main` correcto |
+| Git / GitHub | Versionar y subir el proyecto | commits `8d31d48`, `a82fa8e`, `353d30d`, `64efec0`, `7ed34e4`, `ef007ca`, `b753e48`, `1e1c420`, `34166f5` | `git push origin main` correcto |
 | Revisión humana (Jeff) | Aceptar el diff, decidir reglas de negocio y subir al campus | Este entregable | Pendiente de subida al campus |
 
 **Nota de honestidad:** la IA no decidió reglas de negocio. Las constantes `SHIPPING_COST = 1000` y `FREE_SHIPPING_FROM = 20000`, los medios de pago y el stock salen del enunciado, del catálogo y de las pruebas. La IA propuso el código; las pruebas, la compuerta y la revisión humana decidieron.
@@ -450,4 +450,4 @@ npm run build
 
 ### Subida al campus
 
-El proyecto ya está en GitHub: `https://github.com/Jeff-amaro/Sem14-D.A.E.git` (rama `main`, último commit `1e1c420`). La subida al campus **“Lab #14 extra”** debe hacerla el estudiante con sus credenciales; en este entorno no hay acceso al campus. Adjuntar este `ENTREGABLE.md` y el ZIP del proyecto.
+El proyecto ya está en GitHub: `https://github.com/Jeff-amaro/Sem14-D.A.E.git` (rama `main`, último commit `34166f5`). La subida al campus **“Lab #14 extra”** debe hacerla el estudiante con sus credenciales; en este entorno no hay acceso al campus. Adjuntar este `ENTREGABLE.md` y el ZIP del proyecto.
