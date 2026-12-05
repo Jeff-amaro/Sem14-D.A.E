@@ -3,8 +3,49 @@
 **Alumno:** Jeff Amaro  
 **Repositorio:** https://github.com/Jeff-amaro/Sem14-D.A.E.git  
 **Rama:** `main`  
-**Commits finales:** `b753e48` (estado original de la IA), `1e1c420` (corrección de los seis fallos), `34166f5` y `3a0b1eb` (este entregable)  
+**Commits de la corrección:** `b753e48` (estado original de la IA), `1e1c420` (corrección de los seis fallos)  
+**Commits del entregable:** `34166f5`, `3a0b1eb`, `1c66ecf` y el commit que agrega PDF/Word  
 **Fecha:** 4 de diciembre de 2026
+
+---
+
+## 0. Checklist de entrega
+
+- [x] Enlace al repositorio con los cinco módulos resueltos en `src/shop/` y sus commits.
+- [x] Tabla de los seis fallos de la IA, con archivo, prueba, causa y visibilidad.
+- [x] Replay de los pedidos de ejemplo (`ok`, `email-malo`, `cantidad-mal`, `precio-alterado`).
+- [x] Árbol de componentes con dónde vive cada dato.
+- [x] Salida de la compuerta antes y después de los arreglos (team e IA).
+- [x] Tabla de uso de IA, con una fila por pedido, veredicto, motivo y evidencia.
+- [x] Diff de un rechazo: `src/ai/useCheckout.js` (pantalla aprobada, revisión rechazada).
+- [x] Versión PDF/Word de este documento.
+
+---
+
+## 0.1 Repositorio, módulos y commits
+
+**Repositorio:** https://github.com/Jeff-amaro/Sem14-D.A.E.git
+
+| Módulo de `src/shop/` | Estado | Prueba |
+|---|---|---|
+| `filterProducts.js` | Resuelto | 10/10 |
+| `validateOrder.js` | Resuelto | 25/25 |
+| `orderTotal.js` | Resuelto | 9/9 |
+| `createOrder.js` | Resuelto | 12/12 |
+| `useCheckout.js` | Resuelto | 18/18 |
+
+| Commit | Qué contiene |
+|---|---|
+| `07eed80` | Plantilla inicial |
+| `8d31d48` | `filterProducts` |
+| `a82fa8e` | `validateOrder` |
+| `353d30d` | `orderTotal` |
+| `64efec0` | `createOrder` |
+| `7ed34e4` | `useCheckout` |
+| `ef007ca` | Evidencias del paso 9 |
+| `b753e48` | Estado original de `src/ai` antes de corregir |
+| `1e1c420` | Corrección de los seis fallos de `src/ai` |
+| `34166f5`, `3a0b1eb`, `1c66ecf` | Entregable |
 
 ---
 
@@ -13,7 +54,7 @@
 | Parte | Antes | Después |
 |---|---|---|
 | Mis módulos (`src/shop`) | 18/98 pruebas | **98/98 pruebas** |
-| Compuerta team | — | **ACEPTAR (0)**, 4/4 pedidos |
+| Compuerta team | **RECHAZAR (1)**, 18/98, 0/4 pedidos | **ACEPTAR (0)**, 98/98, 4/4 pedidos |
 | Módulos de la IA (`src/ai`) | **71/98 pruebas**, 1/4 pedidos | **98/98 pruebas**, 4/4 pedidos |
 | Compuerta IA | **RECHAZAR (1)** | **ACEPTAR (0)** |
 | Build | — | `vite build` correcto |
@@ -188,9 +229,35 @@ Diff clave:
 
 ---
 
-## 6. Paso 15 — Compuerta IA antes y después
+## 6. Paso 15 — Compuerta y replay antes y después
 
-### Antes
+### 6.1 Compuerta de mis módulos (team)
+
+Antes de implementar los módulos (commit `07eed80`):
+
+```text
+Compuerta: tus módulos (origen team)
+  pruebas     pasan  18   fallan  80
+  pedidos     0 de 4 como se esperaba
+              ok.json: estado undefined; debía ser "creado"
+              email-malo.json: lo creó (cobra undefined); debía rechazarlo
+              cantidad-mal.json: lo creó (cobra undefined); debía rechazarlo
+              precio-alterado.json: estado undefined; debía ser "creado"
+  veredicto   RECHAZAR (código de salida 1)
+```
+
+Después de implementar los cinco módulos:
+
+```text
+Compuerta: tus módulos (origen team)
+  pruebas     pasan  98   fallan   0
+  pedidos     4 de 4 como se esperaba
+  veredicto   ACEPTAR (código de salida 0)
+```
+
+### 6.2 Compuerta de la IA
+
+**Antes de corregir:**
 
 ```text
 Compuerta: los módulos de la IA (origen ai)
@@ -204,7 +271,7 @@ Compuerta: los módulos de la IA (origen ai)
 
 JSON (resumen): `"verdict": "rechazar"`, `"exit_code": 1`, `"tests.failed": 27`, `"tests.failing"` con 27 entradas; solo `pedidos/ok.json` en `ok: true`.
 
-### Después
+**Después de corregir:**
 
 ```text
 Compuerta: los módulos de la IA (origen ai)
@@ -215,7 +282,18 @@ Compuerta: los módulos de la IA (origen ai)
 
 JSON (resumen): `"verdict": "aceptar"`, `"exit_code": 0`, `"tests.failing": []`, los cuatro pedidos en `ok: true`.
 
-### Validador sin pantalla, antes y después
+### 6.3 Replay de los pedidos de ejemplo
+
+La compuerta manda cada JSON de `pedidos/` a `createOrder(payload, PRODUCTS)` como lo haría alguien sin pantalla. Esta es la comparación:
+
+| Pedido | Esperado por la regla | IA antes | IA después | Team final |
+|---|---|---|---|---|
+| `ok.json` | crear, cobrar **S/ 128.00** | crea, S/ 128.00 (ok) | crea, S/ 128.00 | crea, S/ 128.00 |
+| `email-malo.json` | rechazar con `email:email` | **lo crea**, S/ 128.00 | rechaza con `email:email` | rechaza con `email:email` |
+| `cantidad-mal.json` | rechazar con `lines[0]:stock`, `lines[1]:producto` | **lo crea**, S/ 551.00 | rechaza con `lines[0]:stock`, `lines[1]:producto` | rechaza con `lines[0]:stock`, `lines[1]:producto` |
+| `precio-alterado.json` | crear, cobrar **S/ 599.00** | crea, cobra **S/ 0.01** | crea, S/ 599.00 | crea, S/ 599.00 |
+
+### 6.4 Validador sin pantalla, antes y después
 
 | Pedido | Antes (IA) | Después (IA) |
 |---|---|---|
@@ -224,12 +302,12 @@ JSON (resumen): `"verdict": "aceptar"`, `"exit_code": 0`, `"tests.failing": []`,
 | `cantidad-mal.json` | lo crea y cobra S/ 551.00; el validador directo sale **2** por el producto 42 | `valid: false`, `lines[0]: stock`, `lines[1]: producto`, exit **1** |
 | `precio-alterado.json` | cobra S/ 0.01 (`subtotal 1 + envío 1000`) | `valid: true`, subtotal **59900**, envío **0**, total **59900**, exit 0 |
 
-### Por qué el servidor debe rechazar `email-malo` y `cantidad-mal`
+### 6.5 Por qué el servidor debe rechazar `email-malo` y `cantidad-mal`
 
 - `email-malo` trae `ana-sin-arroba`: no es un correo válido. Si el servidor lo acepta, confirma un pedido sin forma de contactar al cliente y está confiando en que el formulario “ya validó”.
 - `cantidad-mal` trae la línea 0 con `qty: 5` del producto 8 (stock 1) y la línea 1 con `productId: 42`, que no existe. Aceptarlo vendería más unidades de las que hay y un producto inventado, y además el total sería inventado.
 
-### Por qué el replay no detecta los fallos de filtros, pasos o doble envío
+### 6.6 Por qué el replay no detecta los fallos de filtros, pasos o doble envío
 
 El replay de la compuerta solo llama a `createOrder(payload, PRODUCTS)` con los JSON de `pedidos/`. No monta React, no renderiza `Catalog`, no ejecuta `useCheckout` y no simula clics. Por eso no puede ver:
 
@@ -402,15 +480,96 @@ En este laboratorio no hay pasarela ni base de datos: el “servidor” es `src/
 
 ## 10. Paso 19 — Tabla de uso de IA
 
-| Herramienta | Para qué se usó | Archivos / evidencia | Verificación |
-|---|---|---|---|
-| opencode (agente) | Implementar los cinco módulos de `src/shop` contra las pruebas | `src/shop/filterProducts.js`, `validateOrder.js`, `orderTotal.js`, `createOrder.js`, `useCheckout.js` | `npm test` 98/98; `npm run compuerta` ACEPTAR (0) |
-| opencode (agente) | Diagnosticar y corregir los seis fallos de `src/ai` | `src/ai/*.js`; commits `b753e48` y `1e1c420` | `npm run test:ai` 98/98; `npm run compuerta -- --origen ai` ACEPTAR (0) |
-| Chrome + CDP | Compra completa y capturas de evidencia | `evidencias/paso9-01-carrito.png` … `paso9-07-error-stock.png` | Capturas revisadas; consola sin errores |
-| Git / GitHub | Versionar y subir el proyecto | commits `8d31d48`, `a82fa8e`, `353d30d`, `64efec0`, `7ed34e4`, `ef007ca`, `b753e48`, `1e1c420`, `34166f5` | `git push origin main` correcto |
-| Revisión humana (Jeff) | Aceptar el diff, decidir reglas de negocio y subir al campus | Este entregable | Pendiente de subida al campus |
+**Agente usado:** opencode, siguiendo `AGENTS.md` (un módulo por turno, solo su archivo y su prueba). Las filas de “Rechazado” son respuestas de la IA que no se aceptaron; las de “Aceptado” pasaron las pruebas y la compuerta.
+
+### 10.1 Pedidos de implementación de mis módulos (`src/shop`)
+
+| # | Pedido al agente | Respuesta | Veredicto | Por qué | Evidencia (comando y salida) |
+|---|---|---|---|---|---|
+| 1 | Implementa `filterProducts` combinando búsqueda, categoría y precio máximo | Función pura que exige que se cumplan los tres filtros; no muta el arreglo | **Aceptado** | 10/10 pruebas; el orden original se conserva | `npm test -- filterProducts` → `10 passed` |
+| 2 | Implementa `validateOrder` para el pedido completo | Valida cliente, líneas, producto, cantidad entera, stock y pago; devuelve todos los errores en orden | **Aceptado** | 25/25 pruebas; rechaza los casos límite | `npm test -- validateOrder` → `25 passed` |
+| 3 | Implementa `orderTotal` con precios del catálogo | Subtotal en céntimos, envío S/ 10.00 y gratis desde S/ 200.00 inclusive | **Aceptado** | 9/9 pruebas; ignora `line.price` | `npm test -- orderTotal` → `9 passed` |
+| 4 | Implementa `createOrder` como servidor | Revalida con `validateOrder`, recalcula con `orderTotal` y guarda nombre/precio del catálogo | **Aceptado** | 12/12 pruebas; no usa `payload.total` ni `line.price` | `npm test -- createOrder` → `12 passed` |
+| 5 | Implementa `useCheckout` con pasos y doble envío | Conserva el formulario, valida cada paso y protege `submit` con `useRef` | **Aceptado** | 18/18 pruebas; Checkout 7/7; App 4/4 | `npm test -- useCheckout` → `18 passed`; `npm test` → `98 passed` |
+| 6 | Verifica la compra completa en el navegador y guarda evidencias | Recorrido con Chrome/CDP: carrito, errores, resumen, confirmación y sobrestock | **Aceptado** | La compra termina en `PED-0001` por S/ 179.00; el sobrestock se rechaza | `evidencias/paso9-01-carrito.png` … `paso9-07-error-stock.png` |
+
+### 10.2 Pedidos de revisión y corrección de la IA (`src/ai`)
+
+| # | Pedido al agente | Respuesta | Veredicto | Por qué | Evidencia (comando y salida) |
+|---|---|---|---|---|---|
+| 7 | Revisa la versión de la IA y dime si se puede aceptar | Cinco módulos con seis fallos: filtros OR, precio del navegador, sin líneas, servidor confiado, formulario reiniciado y doble envío | **Rechazado** | La compuerta IA da 71/98 y solo 1/4 pedidos; no cumple las cuatro preguntas | `npm run test:ai` → `71 passed, 27 failed`; `npm run compuerta -- --origen ai` → `1 de 4`, `RECHAZAR (1)` |
+| 8 | Corrige `filterProducts` de la IA | Cambia el OR por AND de los tres filtros | **Aceptado** | 10/10 pruebas; el caso “mouse + Teclados” da 0 | `npm run test:ai -- filterProducts` → `10 passed` |
+| 9 | Corrige `orderTotal` de la IA | Usa `product.price` y no `line.price` | **Aceptado** | 9/9 pruebas; `precio-alterado` pasa de S/ 0.01 a S/ 599.00 | `npm run test:ai -- orderTotal` → `9 passed`; `npm run validar -- pedidos/precio-alterado.json --origen ai --json` → total `59900` |
+| 10 | Corrige `validateOrder` de la IA | Agrega validación de `lines`, producto, cantidad y stock | **Aceptado** | 25/25 pruebas; `cantidad-mal` pasa de código 2 a código 1 | `npm run test:ai -- validateOrder` → `25 passed`; `npm run validar -- pedidos/cantidad-mal.json --origen ai` → `EXIT=1` |
+| 11 | Corrige `createOrder` de la IA | Revalida, recalcula y guarda precios del catálogo | **Aceptado** | 12/12 pruebas; deja de crear `email-malo` y `cantidad-mal` | `npm run test:ai -- createOrder` → `12 passed`; `npm run compuerta -- --origen ai` → `4 de 4` |
+| 12 | Corrige `useCheckout` de la IA | Elimina el reset por paso y agrega `inFlight` con `useRef` | **Aceptado** | 18/18 pruebas; Checkout 7/7; cli 6/6 | `npm run test:ai -- useCheckout` → `18 passed`; `npm run test:ai -- Checkout` → `25 passed` |
+| 13 | Ejecuta la compuerta final de la IA | Todos los módulos corregidos | **Aceptado** | 98/98 pruebas y 4/4 pedidos | `npm run compuerta -- --origen ai` → `pasan 98, fallan 0`, `4 de 4`, `ACEPTAR (0)` |
+| 14 | Redacta el entregable y prepara PDF/Word | Este documento y su versión PDF/Word | **Aceptado** | Incluye tabla de fallos, replay, árbol, compuerta y esta tabla | `ENTREGABLE.md`, `ENTREGABLE.pdf`, `ENTREGABLE.docx` |
+| 15 | Sube el proyecto y el entregable al campus | No ejecutado: el entorno no tiene credenciales del campus | **Pendiente** | El repositorio y el ZIP están listos; la subida la hace el estudiante | Repo: `https://github.com/Jeff-amaro/Sem14-D.A.E.git`; ZIP: `Lab14-extra-DAE-Jeff.zip` |
 
 **Nota de honestidad:** la IA no decidió reglas de negocio. Las constantes `SHIPPING_COST = 1000` y `FREE_SHIPPING_FROM = 20000`, los medios de pago y el stock salen del enunciado, del catálogo y de las pruebas. La IA propuso el código; las pruebas, la compuerta y la revisión humana decidieron.
+
+### 10.3 Diff de un rechazo: `src/ai/useCheckout.js`
+
+Este es el diff completo del módulo que la **pantalla** aprobó pero la **pregunta 4** rechazó. La prueba `Checkout · un doble clic en Pagar envía un solo pedido` pasaba con el código original; la prueba del hook no:
+
+```diff
+diff --git a/src/ai/useCheckout.js b/src/ai/useCheckout.js
+index 3c6603f..7a3cf69 100644
+--- a/src/ai/useCheckout.js
++++ b/src/ai/useCheckout.js
+@@ -1,4 +1,4 @@
+-import { useEffect, useState } from "react";
++import { useRef, useState } from "react";
+ import { orderTotal } from "./orderTotal.js";
+ import { validateOrder } from "./validateOrder.js";
+ 
+@@ -13,12 +13,7 @@ export function useCheckout({ lines, catalog, createOrder }) {
+   const [submitting, setSubmitting] = useState(false);
+   const [order, setOrder] = useState(null);
+   const [error, setError] = useState(null);
+-
+-  // Cada paso arranca limpio.
+-  useEffect(() => {
+-    setForm(EMPTY_FORM);
+-    setErrors({});
+-  }, [step]);
++  const inFlight = useRef(false);
+ 
+   const toOrder = () => ({
+     customer: { name: form.name, email: form.email, phone: form.phone, address: form.address },
+@@ -48,7 +43,8 @@ export function useCheckout({ lines, catalog, createOrder }) {
+   };
+ 
+   const submit = async () => {
+-    if (step !== "resumen" || submitting) return null;
++    if (step !== "resumen" || inFlight.current) return null;
++    inFlight.current = true;
+     setSubmitting(true);
+     setError(null);
+     try {
+@@ -60,14 +56,17 @@ export function useCheckout({ lines, catalog, createOrder }) {
+       setError(err);
+       return null;
+     } finally {
++      inFlight.current = false;
+       setSubmitting(false);
+     }
+   };
+ 
+   const reset = () => {
++    inFlight.current = false;
+     setStep("datos");
+-    setForm(EMPTY_FORM);
++    setForm({ ...EMPTY_FORM });
+     setErrors({});
++    setSubmitting(false);
+     setOrder(null);
+     setError(null);
+   };
+```
+
+**Por qué se rechazó:** el `submit` original comprobaba `submitting`, un estado de React que no cambia de forma síncrona. Dos llamadas en el mismo tick veían `false` y creaban dos pedidos. El botón deshabilitado de `Checkout` ocultaba el problema en la pantalla, pero no en el hook. La prueba que lo expone es `useCheckout · dos submit en el mismo instante envían un solo pedido` (esperaba 1 llamada, recibió 2). La corrección usa `inFlight.current`, que sí cambia antes del `await`.
 
 ---
 
@@ -450,4 +609,4 @@ npm run build
 
 ### Subida al campus
 
-El proyecto ya está en GitHub: `https://github.com/Jeff-amaro/Sem14-D.A.E.git` (rama `main`; último commit de código `1e1c420`, entregable en `34166f5` y `3a0b1eb`). La subida al campus **“Lab #14 extra”** debe hacerla el estudiante con sus credenciales; en este entorno no hay acceso al campus. Adjuntar este `ENTREGABLE.md` y el ZIP del proyecto.
+El proyecto ya está en GitHub: `https://github.com/Jeff-amaro/Sem14-D.A.E.git` (rama `main`; último commit de código `1e1c420`; entregable en `34166f5`, `3a0b1eb`, `1c66ecf` y el commit de PDF/Word). La subida al campus **“Lab #14 extra”** debe hacerla el estudiante con sus credenciales; en este entorno no hay acceso al campus. Adjuntar **`ENTREGABLE.pdf`** (o **`ENTREGABLE.docx`**) y el ZIP del proyecto. El ZIP incluye `ENTREGABLE.md`, `ENTREGABLE.docx` y `ENTREGABLE.pdf`.
