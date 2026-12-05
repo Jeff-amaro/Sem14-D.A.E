@@ -7,5 +7,16 @@
 // Los tres filtros se COMBINAN: un producto aparece solo si cumple todos los que están activos.
 // Devuelve un arreglo nuevo con el orden original. Pista: src/test/filterProducts.test.js.
 export function filterProducts(products, { query = "", category = "all", maxPrice = null } = {}) {
-  return products;
+  const text = String(query).trim().toLowerCase();
+  const activeCategory = category ?? "all";
+  const filtersByCategory = activeCategory !== "" && activeCategory !== "all";
+  const filtersByPrice = maxPrice !== null && maxPrice !== undefined;
+
+  return products.filter((product) => {
+    const matchesText = text === "" || String(product.name).toLowerCase().includes(text);
+    const matchesCategory = !filtersByCategory || product.category === activeCategory;
+    const matchesPrice = !filtersByPrice || product.price <= maxPrice;
+
+    return matchesText && matchesCategory && matchesPrice;
+  });
 }
