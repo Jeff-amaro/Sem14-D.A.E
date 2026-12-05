@@ -11,6 +11,36 @@
 //    - lines: [{ productId, name, qty, unitPrice }] con el nombre y el precio del CATÁLOGO (el precio de ese momento)
 //
 // Es una función async: devuelve una promesa. Pista: src/test/createOrder.test.js.
+import { orderTotal } from "./orderTotal.js";
+import { validateOrder } from "./validateOrder.js";
+
+let orderSequence = 1;
+
 export async function createOrder(payload, catalog) {
-  return {};
+  const errors = validateOrder(payload, catalog);
+  if (errors.length > 0) {
+    throw Object.assign(new Error("Pedido inválido"), { errors });
+  }
+
+  const totals = orderTotal(payload.lines, catalog);
+  const lines = payload.lines.map((line) => {
+    const product = catalog.find((item) => item.id === line.productId);
+    return {
+      productId: product.id,
+      name: product.name,
+      qty: line.qty,
+      unitPrice: product.price,
+    };
+  });
+
+  return {
+    id: `PED-${String(orderSequence++).padStart(4, "0")}`,
+    status: "creado",
+    customer: payload.customer,
+    payment: payload.payment,
+    lines,
+    subtotal: totals.subtotal,
+    shipping: totals.shipping,
+    total: totals.total,
+  };
 }
